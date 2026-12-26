@@ -326,3 +326,46 @@
     renderPlan();
   }
 })();
+
+/* ---------- PostHog page visits (Dec 2026) ----------
+   Keeps the promise on /privacy/: no cookies, nothing stored on the device, nobody identified.
+   Sends only which page was opened and left. Never sends clicks, plan text, email addresses, or anything after ? or #
+   in an address (utm_ campaign tags excepted); a private plan link lives after the #.
+   Runs on whatdidtheysay.church only. The project token is public by design: it can send events, not read them.
+   PostHog drops these events until "Cookieless tracking" is switched on in its Web analytics settings. */
+(function () {
+  'use strict';
+  if (!/^(www\.)?whatdidtheysay\.church$/.test(location.hostname)) return;
+  function text(s) {
+    return s.replace(/((?:https?:\/\/|\/)[^\s"'?#]*)(\?[^\s"'#]*)?(#[^\s"']*)?/g, function (m, base, query) {
+      var keep = (query || '').slice(1).split('&').filter(function (p) { return /^utm_[a-z]+=/.test(p); });
+      return base + (keep.length ? '?' + keep.join('&') : '');
+    });
+  }
+  function clean(v) {
+    if (typeof v === 'string') return text(v);
+    if (Array.isArray(v)) return v.map(clean);
+    if (v && typeof v === 'object' && !(v instanceof Date)) { var o = {}; Object.keys(v).forEach(function (k) { o[k] = clean(v[k]); }); return o; }
+    return v;
+  }
+  var el = document.createElement('script');
+  el.async = true; el.crossOrigin = 'anonymous';
+  el.src = 'https://us-assets.i.posthog.com/static/array.js';
+  /* PostHog's script picks up window.posthog._i, the list of projects to start */
+  var ph = window.posthog = window.posthog || [];
+  ph._i = ph._i || []; ph.__SV = 1;
+  ph._i.push(['phc_CC7Dg4dgxgGAXjnqYoDqqaDHhQN8PW8hEoTKTDmrxiaf', {
+    api_host: 'https://us.i.posthog.com', defaults: '2026-08-30',
+    cookieless_mode: 'always', person_profiles: 'never', autocapture: false, rageclick: false,
+    disable_session_recording: true, disable_surveys: true, capture_exceptions: false, capture_heatmaps: false,
+    capture_dead_clicks: false, capture_performance: { web_vitals: false }, advanced_disable_flags: true, disable_external_dependency_loading: true,
+    before_send: function (e) {
+      if (!e || (e.event !== '$pageview' && e.event !== '$pageleave')) return null;
+      e.properties = clean(e.properties || {});
+      if (e.$set) e.$set = clean(e.$set);
+      if (e.$set_once) e.$set_once = clean(e.$set_once);
+      return e;
+    }
+  }, 'posthog']);
+  document.head.appendChild(el);
+})();
