@@ -8,7 +8,7 @@
 .qcard{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px 22px;margin:12px 0}
 .qcard p{margin:0;font-family:Literata,Georgia,serif;font-size:19px;line-height:1.55;color:var(--head)}.qcard .who{margin-top:8px;font-size:14px;color:var(--muted)}.qcard .tag{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:6px;display:block}
 .qcard .who a{color:var(--muted)}
-.inv{border-left:4px solid var(--gold-l)}
+.inv{}
 .tl{display:grid;gap:0}.tl a{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 4px;border-top:1px solid var(--rule);text-decoration:none;color:var(--ink)}.tl a:hover b{text-decoration:underline}.tl b{font-family:Literata,Georgia,serif;font-size:19px;color:var(--head);font-weight:600}.tl small{color:var(--muted);font-size:14.5px;grid-column:1}.tl em{font-style:normal;color:var(--muted);font-size:14.5px;grid-row:1/span 2;grid-column:2;align-self:center;text-align:right}
 .refs2{columns:2;padding-left:18px}.refs2 li{margin:4px 0}
 .pn{display:flex;justify-content:space-between;gap:16px;margin:60px 0 0;padding-top:24px;border-top:1px solid var(--rule)}.pn a{text-decoration:none;color:var(--navy2);font-weight:600;max-width:46%}.pn small{display:block;color:var(--muted);font-weight:500;font-size:13.5px}
