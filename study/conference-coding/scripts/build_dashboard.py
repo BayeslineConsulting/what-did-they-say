@@ -7,8 +7,7 @@ hist=json.load(open(sys.argv[1]))
 html=r'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>General Conference themes over time</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="/assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#f6f7f5;--panel:#ffffff;--ink:#1c2733;--muted:#5b6672;--rule:#dde1e4;--bar:#c9d0d6;--gold:#a8822a;--sage:#5e7d6f;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}

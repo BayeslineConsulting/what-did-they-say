@@ -8,7 +8,7 @@ numbers/, methodology/. Site pages: /about/, /conferences/, 404.html. Plus /asse
 /assets/app.js, og.png, robots.txt, sitemap.xml, vercel.json.
 Talk videos: put {"T01": {"youtube": "VIDEO_ID", "church": "https://..."}} in RUN/links.json and
 rebuild; talk pages then show a click-to-play video and a link to the Church's talk page."""
-import os, re, sys, json, html as H, datetime as dt
+import os, re, shutil, sys, json, html as H, datetime as dt
 DATA, out = sys.argv[1:3]; URL = (sys.argv[3] if len(sys.argv) > 3 else '').rstrip('/')
 here = os.path.dirname(os.path.abspath(__file__)); A = lambda f: os.path.join(here, '..', 'assets', f)
 D = json.load(open(DATA)); S = D['site']; CONF = D['conf']; LABEL = D['label']; NAME = S.get('name', 'What Did They Say?'); B = f'/{CONF}/'
@@ -17,7 +17,7 @@ e = lambda x: H.escape(str(x), quote=True)
 qe = lambda x: e(str(x).replace('“', '‘').replace('”', '’'))
 brand = e(NAME).replace('?', '<span>?</span>')
 CSS = re.search(r'<style>(.*?)</style>', TPL, re.S).group(1)
-FONTS = re.search(r'<link rel="preconnect".*?rel="stylesheet">', TPL, re.S).group(0)
+FONTS = '<link href="/assets/fonts/fonts.css" rel="stylesheet">'
 FAV = re.search(r'<link rel="icon"[^>]*>', TPL).group(0)
 ICONS = dict(re.findall(r"(\w+):'(<[^']+)'", re.search(r'const ICON=\{(.*?)\};', TPL, re.S).group(1)))
 ART = re.search(r'<svg class="art".*?</svg>', TPL, re.S).group(0)
@@ -437,6 +437,7 @@ os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
 skip = '\n.skip{position:absolute;left:-999px;top:8px;background:var(--navy);color:var(--on-navy);padding:8px 14px;border-radius:8px;z-index:50}.skip:focus{left:8px}\n'
 open(os.path.join(out, 'assets', 'site.css'), 'w').write((open(A('site_live.css')).read() + (open(A('site_v3.css')).read() if os.path.exists(A('site_v3.css')) else '')) if os.path.exists(A('site_live.css')) else re.sub(r'\n\s*', '\n', CSS + '\n' + open(A('subpage.css')).read() + '\n' + open(A('site_extra.css')).read() + skip))
 open(os.path.join(out, 'assets', 'app.js'), 'w').write(open(A('app.js')).read())
+shutil.copytree(A('fonts'), os.path.join(out, 'assets', 'fonts'), dirs_exist_ok=True)  # the site's own lettering files, so no page waits on Google
 try:
     og = f'<html><head><style>body{{margin:0;width:1200px;height:630px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;background:#fff;font-family:Georgia,serif;color:#13294b}}.t{{padding:0 40px 0 72px}}.k{{font:700 26px sans-serif;color:#b5852b}}h1{{font-size:68px;line-height:1.05;margin:14px 0 18px}}.b{{font-size:30px}}.b span{{color:#b5852b}}svg{{width:470px;height:auto}}</style></head><body><div class="t"><div class="k">General conference, studied</div><h1>What did they say in the last general conference?</h1><div class="b">{brand}</div></div>{ART}</body></html>'
     from playwright.sync_api import sync_playwright

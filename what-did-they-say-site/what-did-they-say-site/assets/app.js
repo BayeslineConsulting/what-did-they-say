@@ -16,11 +16,22 @@
   var state = load(), pid = getPid(), syncState = pid ? 'checking' : 'off', pushTimer = null, ready = Promise.resolve();
   var SUPA = (S.signup_endpoint || '').replace(/\/rest\/v1\/.*$/, '');
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  /* a request that never gets an answer is dropped after 15 seconds, so the page can say so */
+  function send(url, opts) {
+    var c = window.AbortController ? new AbortController() : null, t;
+    if (c) opts.signal = c.signal;
+    return new Promise(function (ok, no) {
+      t = setTimeout(function () { no(new Error('no answer')); if (c) c.abort(); }, 15000);
+      fetch(url, opts).then(ok, no);
+    }).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
   function rpc(name, body) {
     if (!SUPA) return Promise.reject(new Error('offline'));
     var h = { 'Content-Type': 'application/json' }; for (var k in (S.signup_headers || {})) h[k] = S.signup_headers[k];
-    return fetch(SUPA + '/rest/v1/rpc/' + name, { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+    return send(SUPA + '/rest/v1/rpc/' + name, { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
   }
+  /* back online: send the plan that could not be saved */
+  window.addEventListener('online', function () { if (pid && syncState === 'error') push(); });
   function setSync(st) { syncState = st; if (window.__renderSync) window.__renderSync(); }
   function push() {
     if (!pid) return;
@@ -108,7 +119,7 @@
     if (!S.signup_endpoint) { msg.textContent = 'Preview: sign-ups are not connected here. Your email was not sent anywhere.'; return; }
     msg.textContent = 'Signing you up\u2026';
     var h = { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }; for (var k in (S.signup_headers || {})) h[k] = S.signup_headers[k];
-    fetch(S.signup_endpoint, { method: 'POST', headers: h, body: JSON.stringify({ email: em.toLowerCase(), first_name: fn || null, source: S.conf }) })
+    send(S.signup_endpoint, { method: 'POST', headers: h, body: JSON.stringify({ email: em.toLowerCase(), first_name: fn || null, source: S.conf }) })
       .then(function (r) { var ok = r.ok || r.status === 409; msg.textContent = ok ? 'You\u2019re on the list. See you after the next conference.' : 'That didn\u2019t go through. Please try again in a moment.'; if (ok) form.reset(); })
       .catch(function () { msg.textContent = 'That didn\u2019t go through. Please check your connection and try again.'; });
   });
