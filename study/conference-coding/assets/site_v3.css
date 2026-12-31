@@ -115,3 +115,8 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--navy2);font-size
 @media print{.quiz{display:none!important}}
 .quiz .btn:not(.ghost){color:#1a1405!important;background:var(--gold-l)!important;border-color:var(--gold-l)!important}.quiz .btn.ghost{color:var(--on-navy)!important;border-color:color-mix(in srgb,var(--on-navy) 40%,transparent)!important}
 #qz{scroll-margin-top:84px}
+/* launch fixes: short button and full-width plan buttons on phones */
+.cta .sm{display:none}
+@media (max-width:400px){.cta .lg{display:none}.cta .sm{display:inline}.cta{padding:10px 15px}nav.top .wrap{gap:12px;justify-content:space-between}}
+@media (max-width:760px){.pickrow{grid-template-columns:1fr}.pickrow .addbtn{grid-row:auto;grid-column:1;justify-self:start}}
+@media (max-width:400px){.signup{padding-left:20px;padding-right:20px}.signup>*{min-width:0}}

@@ -17,3 +17,5 @@ Then add the Standard of Truth podcast links (talk pages and footers), after exp
     node scripts/export-wdts-links.mjs <this repo>/study/run-YYYY-MM/litner_links.json     (run in the Litner repo)
     python study/conference-coding/scripts/add_litner_links.py what-did-they-say-site/what-did-they-say-site study/run-YYYY-MM/litner_links.json
 
+
+Launch note (December 31, 2026): the podcast links are left off the pages until SOT Litner opens to everyone. Run `add_litner_links.py` as above to put them back. `db/2026-12-30-limits-and-unsubscribe.sql` is not live yet; the unsubscribe page needs it.

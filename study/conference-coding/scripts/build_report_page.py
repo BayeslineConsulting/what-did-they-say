@@ -34,7 +34,7 @@ for t in TH:
     themes.append(dict(id=t['id'],n=int(t['id'][2:]),name=t['name'],short=RC.get('short',{}).get(t['id'],t['name'].split(':')[0]),claim=t['claim'],anchor=t['anchor'],talks=len(talks),units=len(units),
         sessions=[ses.get(s,0) for s in SES],lead=[[c,len(v)] for c,v in sorted(codes.items(),key=lambda x:-len(x[1]))[:4]],
         note=RC['notes'].get(t['id'],''),examples=ex))
-cap={'christ':'Christ','jesus':'Jesus','god':'God','lord':'Lord','savior':'Savior','father':'Father','holy':'Holy','spirit':'Spirit','book':'Book','mormon':'Mormon','ghost':'Ghost','son':'Son','heavenly':'Heavenly','church':'Church'}
+cap={'christ':'Christ','jesus':'Jesus','god':'God','lord':'Lord','savior':'Savior','father':'Father','holy':'Holy','spirit':'Spirit','book':'Book','mormon':'Mormon','ghost':'Ghost','son':'Son','heavenly':'Heavenly','church':'Church','oaks':'Oaks'}
 wf=[[cap.get(w,w),n] for w,n in MET['word_freq'][:60]]
 acts=[dict(theme=t,act=a,unit=u,who=names[u[:3]],q=q) for t,a,u,q in J('actions.json')]
 QUOTING=json.load(open(os.path.join(RUN,'quoting.json'))) if os.path.exists(os.path.join(RUN,'quoting.json')) else {}
